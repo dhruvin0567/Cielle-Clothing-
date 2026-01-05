@@ -1,0 +1,165 @@
+<style>
+.product-info-accordion {
+    background: #fff;
+    overflow: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    box-shadow: 0px 3px 8.8px 0px #00000040;
+}
+
+.product-info-item {
+  border-bottom: 1px solid #ededed;
+}
+
+.product-info-item:last-child {
+  border-bottom: none;
+}
+.product-info-header::before, .product-info-header::after{
+  content: "";
+  background-size: contain;
+  background-repeat: no-repeat;
+  flex-shrink: 0;
+}
+.product-info-header::before {
+  background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="27" height="29" viewBox="0 0 27 29" fill="none"><path d="M1.83429 22.4143L12.144 28.2571C12.5109 28.4667 12.871 28.5714 13.2246 28.5714C13.5781 28.5714 13.9427 28.4667 14.3183 28.2571L24.6154 22.4143C25.2181 22.065 25.6743 21.6697 25.984 21.2286C26.2941 20.7878 26.4491 20.1002 26.4491 19.1657V8.79029C26.4491 8.10914 26.3204 7.54591 26.0629 7.10057C25.805 6.65486 25.4011 6.27048 24.8514 5.94743L15.5754 0.681143C14.7899 0.227048 14.0086 0 13.2314 0C12.4543 0 11.6682 0.227048 10.8731 0.681143L1.61143 5.94743C1.05257 6.27086 0.64419 6.65524 0.386286 7.10057C0.128762 7.54591 0 8.10914 0 8.79029V19.1657C0 20.1002 0.157143 20.7878 0.471428 21.2286C0.785714 21.6693 1.24 22.0646 1.83429 22.4143ZM3.01314 20.6851C2.62838 20.4669 2.3619 20.2375 2.21371 19.9971C2.06514 19.7571 1.99086 19.4581 1.99086 19.1V9.20914L12.1966 15.0389V25.912L3.01314 20.6851ZM23.4491 20.6851L14.2531 25.912V15.0389L24.4571 9.20914V19.1C24.4571 19.4581 24.3829 19.7571 24.2343 19.9971C24.0857 20.2371 23.8242 20.4667 23.4497 20.6857M13.232 13.2057L3.11771 7.48L7.16571 5.16171L17.2789 10.9126L13.232 13.2057ZM19.3886 9.72114L9.23543 3.98229L11.7509 2.55429C12.7467 1.98667 13.7335 1.98667 14.7114 2.55429L23.3446 7.48L19.3886 9.72114Z" fill="%23505050"/></svg>');
+  width: 26px;
+  height: 28px;
+
+}
+.product-info-header::after {
+  background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="43" height="29" viewBox="0 0 43 29" fill="none"><path d="M1.5 8.5L21.5 27.5L41.5 8.5" stroke="%23505050" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M9.5 1.5L21.5 12.5L33.5 1.5" stroke="%23505050" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>');
+  margin-left: auto;
+  width: 40px;
+  height: 26px;
+}
+
+.product-info-header {
+    display: flex;
+    align-items: center;
+    padding: 18px 20px;
+    cursor: pointer;
+    gap: 2rem;
+}
+
+.product-info-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.product-info-icon {
+  width: 18px;
+  height: 18px;
+  color: #8a8a8a;
+}
+
+.product-info-title {
+  font-size: 30px;
+  font-weight: 400;
+  color: #505050;
+}
+
+.product-info-chevron {
+  width: 16px;
+  height: 16px;
+  color: #6f6f6f;
+  transition: transform 0.3s ease;
+}
+
+.product-info-item.active .product-info-chevron {
+  transform: rotate(180deg);
+}
+
+.product-info-content {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.35s ease;
+}
+
+.product-info-inner {
+  padding: 0 20px 18px 50px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #555;
+}
+@media only screen and (max-width:1200px){
+  span.product-info-title {
+    font-size: 20px;
+  }
+}
+@media screen and (max-width:750px){
+  .product-info-header::before{
+    width: 22px;
+    height: 24px;
+  }
+  .product-info-header::after{
+    width: 20px;
+    height: 14px;
+  }
+}
+{% comment %} @media only screen and (max-width:1200px){
+  .quantity-buttons-wrapper .product-form {
+    flex-direction: column;
+    align-items: start;
+}
+.quantity-buttons-wrapper .product-form button{
+  width: 100%;
+}
+} {% endcomment %}
+</style>
+
+{% if product.metafields.custom.product_accordions.value %}
+<div class="product-info-accordion">
+
+  {% for accordion in product.metafields.custom.product_accordions.value %}
+  <div class="product-info-item">
+
+    <div class="product-info-header">
+      <div class="product-info-left">
+
+        <span class="product-info-title">
+          {{ accordion.accordion_title.value }}
+        </span>
+
+      </div>
+    </div>
+
+    <div class="product-info-content">
+      <div class="product-info-inner">
+        {{ accordion.accordion_content.value | metafield_tag }}
+      </div>
+    </div>
+
+  </div>
+  {% endfor %}
+
+</div>
+{% endif %}
+
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const items = document.querySelectorAll('.product-info-item');
+
+  items.forEach(item => {
+    const header = item.querySelector('.product-info-header');
+    const content = item.querySelector('.product-info-content');
+
+    header.addEventListener('click', () => {
+      items.forEach(other => {
+        if (other !== item) {
+          other.classList.remove('active');
+          other.querySelector('.product-info-content').style.maxHeight = null;
+        }
+      });
+
+      item.classList.toggle('active');
+
+      if (item.classList.contains('active')) {
+        content.style.maxHeight = content.scrollHeight + 'px';
+      } else {
+        content.style.maxHeight = null;
+      }
+    });
+  });
+});
+</script>

@@ -1,0 +1,861 @@
+{% doc %}
+  @prompt
+    Create a custom “Our Bestsellers” product section exactly like a premium fashion e-commerce layout.
+    
+    Layout & Design
+    
+    Section title: OUR BESTSELLERS (uppercase, left aligned)
+    
+    Clean white background
+    
+    Grid layout showing 4 products per row on desktop, 2 on tablet, 1 on mobile
+    
+    Each product card centered with generous spacing
+    
+    Minimal luxury fashion brand aesthetic
+    
+    Product Card Structure
+    
+    Large product image (portrait orientation)
+    
+    Product title below image
+    
+    Star rating icons with review count in brackets (dynamic from Shopify reviews)
+    
+    Product price (use store currency dynamically)
+    
+    Full-width black “ADD TO CART” button with white text
+    
+    Button hover effect: slight opacity or shade change
+    
+    Dynamic Shopify Features
+    
+    Pull products dynamically from a selected collection
+    
+    Admin can choose:
+    
+    Collection
+    
+    Number of products
+    
+    Section heading text
+    
+    Enable/disable ratings
+    
+    Use Shopify product metafields or review app ratings if available
+    
+    Prices auto-update based on product pricing
+    
+    Slider / Navigation
+    
+    Optional horizontal slider on mobile
+    
+    Circular previous/next arrow buttons in the top-right corner
+    
+    Customization Options (Theme Settings)
+    
+    Section padding (top/bottom)
+    
+    Font size for heading
+    
+    Button color & text color
+    
+    Enable/disable “Add to Cart”
+    
+    Toggle slider on/off
+    
+    Code Requirements
+    
+    Build using Shopify Liquid
+    
+    Use section schema for full customization
+    
+    Responsive CSS using Flexbox or Grid
+    
+    Optimized for speed and accessibility
+    
+    Goal
+    
+    The section should visually and functionally match a high-end fashion brand bestseller section exactly like a modern luxury Shopify store.
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-bestsellers-{{ ai_gen_id }} {
+    display: block;
+    width: 100%;
+    background-color: {{ block.settings.background_color }};
+    padding: {{ block.settings.padding_top }}px 0 {{ block.settings.padding_bottom }}px;
+  }
+
+  .ai-bestsellers-container-{{ ai_gen_id }} {
+    max-width: {{ block.settings.container_width }}px;
+    margin: 0 auto;
+    padding: 0 20px;
+  }
+
+  .ai-bestsellers-header-{{ ai_gen_id }} {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 40px;
+  }
+
+  .ai-bestsellers-title-{{ ai_gen_id }} {
+    font-family: "Times New Roman", Times, serif;
+    font-size: {{ block.settings.heading_size }}px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin: 0;
+    color: {{ block.settings.heading_color }};
+  }
+
+  .ai-bestsellers-nav-{{ ai_gen_id }} {
+    display: flex;
+    gap: 12px;
+  }
+
+  .ai-bestsellers-nav-button-{{ ai_gen_id }} {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1px solid {{ block.settings.nav_border_color }};
+    background-color: {{ block.settings.nav_bg_color }};
+    color: {{ block.settings.nav_icon_color }};
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+  }
+
+  .ai-bestsellers-nav-button-{{ ai_gen_id }}:hover {
+    background-color: {{ block.settings.nav_hover_bg_color }};
+    color: {{ block.settings.nav_hover_icon_color }};
+    border-color: {{ block.settings.nav_hover_border_color }};
+  }
+
+  .ai-bestsellers-nav-button-{{ ai_gen_id }}:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+  }
+
+  .ai-bestsellers-nav-button-{{ ai_gen_id }} svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .ai-bestsellers-grid-wrapper-{{ ai_gen_id }} {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .ai-bestsellers-grid-{{ ai_gen_id }} {
+    display: grid;
+    grid-template-columns: repeat({{ block.settings.products_per_row }}, 1fr);
+    gap: {{ block.settings.grid_gap }}px;
+    transition: transform 0.4s ease;
+  }
+
+  .ai-bestsellers-grid-{{ ai_gen_id }}.slider-mode {
+    display: flex;
+    gap: {{ block.settings.grid_gap }}px;
+  }
+
+  .ai-bestsellers-product-card-{{ ai_gen_id }} {
+    display: flex;
+    flex-direction: column;
+    text-align: center;
+    min-width: 0;
+  }
+
+  .ai-bestsellers-grid-{{ ai_gen_id }}.slider-mode .ai-bestsellers-product-card-{{ ai_gen_id }} {
+    flex: 0 0 calc((100% - ({{ block.settings.products_per_row | minus: 1 }} * {{ block.settings.grid_gap }}px)) / {{ block.settings.products_per_row }});
+  }
+
+  .ai-bestsellers-image-wrapper-{{ ai_gen_id }} {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    overflow: hidden;
+    margin-bottom: 16px;
+    background-color: #f5f5f5;
+  }
+
+  .ai-bestsellers-image-{{ ai_gen_id }} {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.4s ease;
+  }
+
+  {% comment %} .ai-bestsellers-product-card-{{ ai_gen_id }}:hover .ai-bestsellers-image-{{ ai_gen_id }} {
+    transform: scale(1.05);
+  } {% endcomment %}
+
+  .ai-bestsellers-product-info-{{ ai_gen_id }} {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    flex-grow: 1;
+  }
+
+  .ai-bestsellers-product-title-{{ ai_gen_id }} {
+    font-size: 28px;
+    font-family: "Times New Roman", Times, serif;
+    font-weight: 700;
+    text-align : left;
+    color: {{ block.settings.product_title_color }};
+    margin: 0;
+    line-height: 1.4;
+  }
+
+  .ai-bestsellers-product-title-{{ ai_gen_id }} a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .ai-bestsellers-rating-{{ ai_gen_id }} {
+    display: flex;
+    align-items: center;
+    justify-content: left;
+    gap: 6px;
+    font-size: 24px !important;
+    color: {{ block.settings.rating_color }};
+  }
+
+  .ai-bestsellers-stars-{{ ai_gen_id }} {
+    display: flex;
+    gap: 2px;
+  }
+
+  .ai-bestsellers-star-{{ ai_gen_id }} {
+    width: 14px;
+    height: 14px;
+  }
+
+  .ai-bestsellers-star-{{ ai_gen_id }}.filled {
+    color: {{ block.settings.star_color }};
+  }
+
+  .ai-bestsellers-star-{{ ai_gen_id }}.empty {
+    color: {{ block.settings.star_empty_color }};
+  }
+
+  .ai-bestsellers-review-count-{{ ai_gen_id }} {
+    font-size: 13px;
+    color: {{ block.settings.review_count_color }};
+  }
+
+  .ai-bestsellers-price-{{ ai_gen_id }} {
+    font-size: 20px;
+    font-family: "Times New Roman", Times, serif;
+    {% comment %} text-align : center; {% endcomment %}
+     display : flex !important;
+    font-weight: 500;
+    color: {{ block.settings.price_color }};
+    margin: 4px 0;
+  }
+
+  .ai-bestsellers-price-{{ ai_gen_id }} .compare-at {
+    text-decoration: line-through;
+    color: {{ block.settings.compare_price_color }};
+    margin-right: 8px;
+    font-size: 14px;
+  }
+
+  .ai-bestsellers-add-to-cart-{{ ai_gen_id }} {
+    width: 100%;
+    padding: 14px 24px;
+    font-family: 'Poppins', sans-serif;
+    background-color: {{ block.settings.button_bg_color }};
+    color: {{ block.settings.button_text_color }};
+    border: none;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    {% comment %} margin-top: auto; {% endcomment %}
+  }
+
+  .ai-bestsellers-add-to-cart-{{ ai_gen_id }}:hover {
+    border : 2px solid !important;
+    background-color: {{ block.settings.button_hover_bg_color }};
+    color: {{ block.settings.button_hover_text_color }};
+  }
+
+  @media screen and (max-width: 989px) {
+    .ai-bestsellers-grid-{{ ai_gen_id }} {
+      grid-template-columns: repeat({{ block.settings.products_per_row_tablet }}, 1fr);
+    }
+
+    .ai-bestsellers-grid-{{ ai_gen_id }}.slider-mode .ai-bestsellers-product-card-{{ ai_gen_id }} {
+      flex: 0 0 calc((100% - ({{ block.settings.products_per_row_tablet | minus: 1 }} * {{ block.settings.grid_gap }}px)) / {{ block.settings.products_per_row_tablet }});
+    }
+
+    .ai-bestsellers-title-{{ ai_gen_id }} {
+      font-size: {{ block.settings.heading_size | times: 0.8 }}px;
+    }
+  }
+
+  @media screen and (max-width: 749px) {
+    .ai-bestsellers-grid-{{ ai_gen_id }} {
+      grid-template-columns: repeat({{ block.settings.products_per_row_mobile }}, 1fr);
+    }
+
+    .ai-bestsellers-grid-{{ ai_gen_id }}.slider-mode .ai-bestsellers-product-card-{{ ai_gen_id }} {
+      flex: 0 0 calc((100% - ({{ block.settings.products_per_row_mobile | minus: 1 }} * {{ block.settings.grid_gap }}px)) / {{ block.settings.products_per_row_mobile }});
+    }
+
+    .ai-bestsellers-title-{{ ai_gen_id }} {
+      font-size: {{ block.settings.heading_size | times: 0.7 }}px;
+    }
+
+    .ai-bestsellers-header-{{ ai_gen_id }} {
+      margin-bottom: 24px;
+    }
+
+    {% if block.settings.enable_slider %}
+      .ai-bestsellers-nav-{{ ai_gen_id }} {
+        display: flex;
+      }
+    {% else %}
+      .ai-bestsellers-nav-{{ ai_gen_id }} {
+        display: none;
+      }
+    {% endif %}
+  }
+{% endstyle %}
+
+<bestsellers-section-{{ ai_gen_id }} class="ai-bestsellers-{{ ai_gen_id }}" {{ block.shopify_attributes }}>
+  <div class="ai-bestsellers-container-{{ ai_gen_id }}">
+    <div class="ai-bestsellers-header-{{ ai_gen_id }}">
+      <h2 class="ai-bestsellers-title-{{ ai_gen_id }}">{{ block.settings.section_heading }}</h2>
+      
+      {% if block.settings.enable_slider %}
+        <div class="ai-bestsellers-nav-{{ ai_gen_id }}">
+          <button class="ai-bestsellers-nav-button-{{ ai_gen_id }} prev-button" aria-label="Previous products">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+          </button>
+          <button class="ai-bestsellers-nav-button-{{ ai_gen_id }} next-button" aria-label="Next products">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </button>
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="ai-bestsellers-grid-wrapper-{{ ai_gen_id }}">
+      <div class="ai-bestsellers-grid-{{ ai_gen_id }} {% if block.settings.enable_slider %}slider-mode{% endif %}">
+        {% if block.settings.collection != blank %}
+          {% assign products_to_show = block.settings.collection.products | limit: block.settings.products_count %}
+          
+          {% for product in products_to_show %}
+            <div class="ai-bestsellers-product-card-{{ ai_gen_id }}">
+              <div class="ai-bestsellers-image-wrapper-{{ ai_gen_id }}">
+                <a href="{{ product.url }}">
+                  {% if product.featured_image %}
+                    <img
+                      src="{{ product.featured_image | image_url: width: 600 }}"
+                      alt="{{ product.featured_image.alt | escape }}"
+                      class="ai-bestsellers-image-{{ ai_gen_id }}"
+                      loading="lazy"
+                      width="600"
+                      height="800"
+                    >
+                  {% else %}
+                    <div class="ai-bestsellers-image-placeholder-{{ ai_gen_id }}">
+                      {{ 'product-1' | placeholder_svg_tag }}
+                    </div>
+                  {% endif %}
+                </a>
+              </div>
+
+              <div class="ai-bestsellers-product-info-{{ ai_gen_id }}">
+                <h3 class="ai-bestsellers-product-title-{{ ai_gen_id }}">
+                  <a href="{{ product.url }}">{{ product.title }}</a>
+                </h3>
+
+                {% if block.settings.show_ratings %}
+                  <div class="ai-bestsellers-rating-{{ ai_gen_id }}">
+                    <div class="ai-bestsellers-stars-{{ ai_gen_id }}">
+                      {% assign rating = product.metafields.reviews.rating.value | default: 4.5 %}
+                      {% assign full_stars = rating | floor %}
+                      {% assign empty_stars = 5 | minus: full_stars %}
+                      
+                      {% for i in (1..full_stars) %}
+                        <svg class="ai-bestsellers-star-{{ ai_gen_id }} filled" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                          <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                        </svg>
+                      {% endfor %}
+                      
+                      {% for i in (1..empty_stars) %}
+                        <svg class="ai-bestsellers-star-{{ ai_gen_id }} empty" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                          <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                        </svg>
+                      {% endfor %}
+                    </div>
+                    <span class="ai-bestsellers-review-count-{{ ai_gen_id }}">
+                      ({{ product.metafields.reviews.rating_count.value | default: 24 }})
+                    </span>
+                  </div>
+                {% endif %}
+
+                <div class="ai-bestsellers-price-{{ ai_gen_id }}">
+                  {% if product.compare_at_price > product.price %}
+                    <span class="compare-at">{{ product.compare_at_price | money }}</span>
+                  {% endif %}
+                  <span class="current-price">{{ product.price | money }}</span>
+                </div>
+
+                {% if block.settings.show_add_to_cart %}
+                  <button 
+                    class="ai-bestsellers-add-to-cart-{{ ai_gen_id }}"
+                    data-product-id="{{ product.id }}"
+                    data-variant-id="{{ product.selected_or_first_available_variant.id }}"
+                  >
+                    Add to Cart
+                  </button>
+                {% endif %}
+              </div>
+            </div>
+          {% endfor %}
+        {% else %}
+          {% for i in (1..block.settings.products_count) %}
+            <div class="ai-bestsellers-product-card-{{ ai_gen_id }}">
+              <div class="ai-bestsellers-image-wrapper-{{ ai_gen_id }}">
+                {{ 'product-1' | placeholder_svg_tag }}
+              </div>
+              <div class="ai-bestsellers-product-info-{{ ai_gen_id }}">
+                <h3 class="ai-bestsellers-product-title-{{ ai_gen_id }}">Product Title</h3>
+                {% if block.settings.show_ratings %}
+                  <div class="ai-bestsellers-rating-{{ ai_gen_id }}">
+                    <div class="ai-bestsellers-stars-{{ ai_gen_id }}">
+                      {% for j in (1..5) %}
+                        <svg class="ai-bestsellers-star-{{ ai_gen_id }} filled" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                          <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                        </svg>
+                      {% endfor %}
+                    </div>
+                    <span class="ai-bestsellers-review-count-{{ ai_gen_id }}">(24)</span>
+                  </div>
+                {% endif %}
+                <div class="ai-bestsellers-price-{{ ai_gen_id }}">$99.00</div>
+                {% if block.settings.show_add_to_cart %}
+                  <button class="ai-bestsellers-add-to-cart-{{ ai_gen_id }}">Add to Cart</button>
+                {% endif %}
+              </div>
+            </div>
+          {% endfor %}
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</bestsellers-section-{{ ai_gen_id }}>
+
+<script>
+  (function() {
+    class BestsellersSection{{ ai_gen_id }} extends HTMLElement {
+      constructor() {
+        super();
+        this.currentIndex = 0;
+        this.isSliderEnabled = {{ block.settings.enable_slider | json }};
+      }
+
+      connectedCallback() {
+        if (this.isSliderEnabled) {
+          this.initSlider();
+        }
+        this.initAddToCart();
+      }
+
+      initSlider() {
+        this.grid = this.querySelector('.ai-bestsellers-grid-{{ ai_gen_id }}');
+        this.prevButton = this.querySelector('.prev-button');
+        this.nextButton = this.querySelector('.next-button');
+        this.cards = this.querySelectorAll('.ai-bestsellers-product-card-{{ ai_gen_id }}');
+        
+        if (!this.grid || !this.prevButton || !this.nextButton) return;
+
+        this.updateButtonStates();
+
+        this.prevButton.addEventListener('click', () => this.slide(-1));
+        this.nextButton.addEventListener('click', () => this.slide(1));
+
+        let resizeTimer;
+        window.addEventListener('resize', () => {
+          clearTimeout(resizeTimer);
+          resizeTimer = setTimeout(() => {
+            this.currentIndex = 0;
+            this.updateSliderPosition();
+          }, 250);
+        });
+      }
+
+      slide(direction) {
+        const itemsPerView = this.getItemsPerView();
+        const maxIndex = Math.max(0, this.cards.length - itemsPerView);
+        
+        this.currentIndex = Math.max(0, Math.min(maxIndex, this.currentIndex + direction));
+        this.updateSliderPosition();
+      }
+
+      getItemsPerView() {
+        const width = window.innerWidth;
+        if (width <= 749) return {{ block.settings.products_per_row_mobile }};
+        if (width <= 989) return {{ block.settings.products_per_row_tablet }};
+        return {{ block.settings.products_per_row }};
+      }
+
+      updateSliderPosition() {
+        if (!this.cards.length) return;
+        
+        const cardWidth = this.cards[0].offsetWidth;
+        const gap = {{ block.settings.grid_gap }};
+        const offset = -(this.currentIndex * (cardWidth + gap));
+        
+        this.grid.style.transform = `translateX(${offset}px)`;
+        this.updateButtonStates();
+      }
+
+      updateButtonStates() {
+        if (!this.prevButton || !this.nextButton) return;
+        
+        const itemsPerView = this.getItemsPerView();
+        const maxIndex = Math.max(0, this.cards.length - itemsPerView);
+        
+        this.prevButton.disabled = this.currentIndex === 0;
+        this.nextButton.disabled = this.currentIndex >= maxIndex;
+      }
+
+      initAddToCart() {
+        const buttons = this.querySelectorAll('.ai-bestsellers-add-to-cart-{{ ai_gen_id }}');
+        
+        buttons.forEach(button => {
+          button.addEventListener('click', (e) => {
+            const variantId = e.target.dataset.variantId;
+            
+            if (!variantId) return;
+
+            const formData = {
+              items: [{
+                id: variantId,
+                quantity: 1
+              }]
+            };
+
+            fetch('/cart/add.js', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+              },
+              body: JSON.stringify(formData)
+            })
+            .then(response => response.json())
+            .then(data => {
+              window.dispatchEvent(new Event('cart:refresh'));
+              
+              const originalText = button.textContent;
+              button.textContent = 'Added!';
+              button.style.backgroundColor = '{{ block.settings.button_hover_bg_color }}';
+              
+              setTimeout(() => {
+                button.textContent = originalText;
+                button.style.backgroundColor = '{{ block.settings.button_bg_color }}';
+              }, 2000);
+            })
+            .catch(error => {
+              console.error('Error adding to cart:', error);
+            });
+          });
+        });
+      }
+    }
+
+    customElements.define('bestsellers-section-{{ ai_gen_id }}', BestsellersSection{{ ai_gen_id }});
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Our bestsellers",
+  "tag": null,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "text",
+      "id": "section_heading",
+      "label": "Section heading",
+      "default": "Our Bestsellers"
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Collection"
+    },
+    {
+      "type": "range",
+      "id": "products_count",
+      "min": 4,
+      "max": 20,
+      "step": 1,
+      "label": "Number of products",
+      "default": 8
+    },
+    {
+      "type": "checkbox",
+      "id": "show_ratings",
+      "label": "Show ratings",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_add_to_cart",
+      "label": "Show add to cart button",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "range",
+      "id": "container_width",
+      "min": 1000,
+      "max": 1720,
+      "step": 10,
+      "unit": "px",
+      "label": "Container width",
+      "default": 1720
+    },
+    {
+      "type": "range",
+      "id": "products_per_row",
+      "min": 2,
+      "max": 6,
+      "step": 1,
+      "label": "Products per row (desktop)",
+      "default": 4
+    },
+    {
+      "type": "range",
+      "id": "products_per_row_tablet",
+      "min": 2,
+      "max": 4,
+      "step": 1,
+      "label": "Products per row (tablet)",
+      "default": 2
+    },
+    {
+      "type": "select",
+      "id": "products_per_row_mobile",
+      "label": "Products per row (mobile)",
+      "options": [
+        {
+          "value": "1",
+          "label": "1"
+        },
+        {
+          "value": "2",
+          "label": "2"
+        }
+      ],
+      "default": "1"
+    },
+    {
+      "type": "range",
+      "id": "grid_gap",
+      "min": 10,
+      "max": 60,
+      "step": 5,
+      "unit": "px",
+      "label": "Grid gap",
+      "default": 30
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "px",
+      "label": "Padding top",
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "px",
+      "label": "Padding bottom",
+      "default": 60
+    },
+    {
+      "type": "header",
+      "content": "Slider"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_slider",
+      "label": "Enable slider navigation",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Heading",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "product_title_color",
+      "label": "Product title",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "price_color",
+      "label": "Price",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "compare_price_color",
+      "label": "Compare at price",
+      "default": "#999999"
+    },
+    {
+      "type": "color",
+      "id": "star_color",
+      "label": "Star filled",
+      "default": "#ffc107"
+    },
+    {
+      "type": "color",
+      "id": "star_empty_color",
+      "label": "Star empty",
+      "default": "#e0e0e0"
+    },
+    {
+      "type": "color",
+      "id": "rating_color",
+      "label": "Rating text",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "review_count_color",
+      "label": "Review count",
+      "default": "#666666"
+    },
+    {
+      "type": "header",
+      "content": "Button style"
+    },
+    {
+      "type": "color",
+      "id": "button_bg_color",
+      "label": "Background",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "button_text_color",
+      "label": "Text",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "button_hover_bg_color",
+      "label": "Hover background",
+      "default": "#333333"
+    },
+    {
+      "type": "color",
+      "id": "button_hover_text_color",
+      "label": "Hover text",
+      "default": "#ffffff"
+    },
+    {
+      "type": "header",
+      "content": "Navigation style"
+    },
+    {
+      "type": "color",
+      "id": "nav_bg_color",
+      "label": "Background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "nav_icon_color",
+      "label": "Icon",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "nav_border_color",
+      "label": "Border",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "nav_hover_bg_color",
+      "label": "Hover background",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "nav_hover_icon_color",
+      "label": "Hover icon",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "nav_hover_border_color",
+      "label": "Hover border",
+      "default": "#000000"
+    },
+    {
+      "type": "header",
+      "content": "Typography"
+    },
+    {
+      "type": "range",
+      "id": "heading_size",
+      "min": 16,
+      "max": 48,
+      "step": 2,
+      "unit": "px",
+      "label": "Heading size",
+      "default": 28
+    }
+  ],
+  "presets": [
+    {
+      "name": "Our bestsellers"
+    }
+  ]
+}
+{% endschema %}

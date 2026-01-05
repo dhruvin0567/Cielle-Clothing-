@@ -1,0 +1,844 @@
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-navbar-{{ ai_gen_id }} {
+    display: block;
+    width: 100%;
+    position: absolute;
+    top: 1;
+    left: 0;
+    z-index: 1000;
+    background: transparent !important;
+    background-color: transparent !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    transition: background-color 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  .ai-navbar-container-{{ ai_gen_id }} {
+    max-width: 1720px;
+    margin: 0 auto;
+    padding: {{ block.settings.navbar_padding_vertical }}px {{ block.settings.navbar_padding_horizontal }}px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: relative;
+    background: transparent !important;
+    background-color: transparent !important;
+  }
+
+  .ai-navbar-left-{{ ai_gen_id }},
+  .ai-navbar-right-{{ ai_gen_id }} {
+    display: flex;
+    align-items: center;
+    flex: 1;
+  }
+
+  .ai-navbar-left-{{ ai_gen_id }} {
+    justify-content: flex-start;
+  }
+
+  .ai-navbar-right-{{ ai_gen_id }} {
+    justify-content: flex-end;
+  }
+
+  .ai-navbar-center-{{ ai_gen_id }} {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 10;
+  }
+
+  .ai-navbar-logo-{{ ai_gen_id }} {
+    display: flex;
+    align-items: center;
+    text-decoration: none;
+  }
+
+  .ai-navbar-logo-image-{{ ai_gen_id }} {
+    max-width: {{ block.settings.logo_width }}px;
+    height: auto;
+    display: block;
+  }
+
+  .ai-navbar-logo-text-{{ ai_gen_id }} {
+    font-family: {{ block.settings.logo_font.family }}, {{ block.settings.logo_font.fallback_families }};
+    font-weight: {{ block.settings.logo_font.weight }};
+    font-size: {{ block.settings.logo_font_size }}px;
+    color: {{ block.settings.logo_color }};
+    letter-spacing: {{ block.settings.logo_letter_spacing }}px;
+    text-transform: {{ block.settings.logo_text_transform }};
+    margin: 0;
+  }
+
+  .ai-navbar-menu-{{ ai_gen_id }} {
+    width : 100%;
+    justify-content: space-evenly;
+    display: flex;
+    /* align-items: center; */
+    /* gap: {{ block.settings.menu_item_spacing }}px; */
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .ai-navbar-menu-item-{{ ai_gen_id }} {
+    position: relative;
+  }
+
+  .ai-navbar-menu-link-{{ ai_gen_id }} {
+    font-family: {{ block.settings.menu_font.family }}, {{ block.settings.menu_font.fallback_families }};
+    font-weight: {{ block.settings.menu_font.weight }};
+    font-size: 18px;
+    color: {{ block.settings.menu_color }};
+    text-decoration: none;
+    text-transform: {{ block.settings.menu_text_transform }};
+    letter-spacing: {{ block.settings.menu_letter_spacing }}px;
+    transition: color 0.3s ease, transform 0.3s ease;
+    display: inline-block;
+    position: relative;
+  }
+
+  .ai-navbar-menu-link-{{ ai_gen_id }}::after {
+    content: '';
+    position: absolute;
+    bottom: -4px;
+    left: 0;
+    width: 0;
+    height: 1px;
+    background-color: {{ block.settings.menu_hover_color }};
+    transition: width 0.3s ease;
+  }
+
+  .ai-navbar-menu-link-{{ ai_gen_id }}:hover {
+    color: {{ block.settings.menu_hover_color }};
+  }
+
+  /* .ai-navbar-menu-link-{{ ai_gen_id }}:hover::after {
+    width: 100%;
+  } */
+
+  .ai-navbar-icons-{{ ai_gen_id }} {
+    display: flex;
+    align-items: center;
+    gap: {{ block.settings.icon_spacing }}px;
+  }
+
+  .ai-navbar-icon-{{ ai_gen_id }} {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: {{ block.settings.icon_color }};
+    transition: color 0.3s ease, transform 0.3s ease;
+    text-decoration: none;
+  }
+
+  .ai-navbar-icon-{{ ai_gen_id }}:hover {
+    color: {{ block.settings.icon_hover_color }};
+    transform: scale(1.1);
+  }
+
+  .ai-navbar-icon-{{ ai_gen_id }} svg {
+    width: {{ block.settings.icon_size }}px;
+    height: {{ block.settings.icon_size }}px;
+    stroke: currentColor;
+    fill: none;
+  }
+
+  .ai-navbar-hamburger-{{ ai_gen_id }} {
+    display: none;
+  }
+
+  .ai-navbar-mobile-menu-{{ ai_gen_id }} {
+    position: fixed;
+    top: 0;
+    left: -100%;
+    width: {{ block.settings.mobile_menu_width }}%;
+    max-width: 400px;
+    height: 100vh;
+    background-color: {{ block.settings.mobile_menu_bg_color }};
+    z-index: 2000;
+    transition: left 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    overflow-y: auto;
+    box-shadow: 2px 0 12px rgba(0, 0, 0, 0.1);
+  }
+
+  .ai-navbar-mobile-menu-{{ ai_gen_id }}.active {
+    left: 0;
+  }
+
+  .ai-navbar-mobile-overlay-{{ ai_gen_id }} {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100vh;
+    background-color: rgba(0, 0, 0, 0.5);
+    z-index: 1999;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.4s ease, visibility 0.4s ease;
+  }
+
+  .ai-navbar-mobile-overlay-{{ ai_gen_id }}.active {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .ai-navbar-mobile-header-{{ ai_gen_id }} {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+  }
+
+  .ai-navbar-mobile-close-{{ ai_gen_id }} {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 8px;
+    color: {{ block.settings.mobile_menu_text_color }};
+  }
+
+  .ai-navbar-mobile-close-{{ ai_gen_id }} svg {
+    width: 24px;
+    height: 24px;
+    stroke: currentColor;
+  }
+
+  .ai-navbar-mobile-nav-{{ ai_gen_id }} {
+    padding: 20px;
+  }
+
+  .ai-navbar-mobile-menu-list-{{ ai_gen_id }} {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .ai-navbar-mobile-menu-item-{{ ai_gen_id }} {
+    margin-bottom: 0;
+  }
+
+  .ai-navbar-mobile-menu-link-{{ ai_gen_id }} {
+    display: block;
+    padding: 18px 0;
+    font-family: {{ block.settings.menu_font.family }}, {{ block.settings.menu_font.fallback_families }};
+    font-weight: {{ block.settings.menu_font.weight }};
+    font-size: {{ block.settings.mobile_menu_font_size }}px;
+    color: {{ block.settings.mobile_menu_text_color }};
+    text-decoration: none;
+    text-transform: {{ block.settings.menu_text_transform }};
+    letter-spacing: {{ block.settings.menu_letter_spacing }}px;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+    transition: color 0.3s ease, padding-left 0.3s ease;
+    text-align: {{ block.settings.mobile_menu_alignment }};
+  }
+
+  .ai-navbar-mobile-menu-link-{{ ai_gen_id }}:hover {
+    color: {{ block.settings.menu_hover_color }};
+    padding-left: 8px;
+  }
+
+  @media screen and (max-width: 989px) {
+    .ai-navbar-left-{{ ai_gen_id }} .ai-navbar-menu-{{ ai_gen_id }},
+    .ai-navbar-right-{{ ai_gen_id }} .ai-navbar-menu-{{ ai_gen_id }} {
+      display: none;
+    }
+
+    .ai-navbar-hamburger-{{ ai_gen_id }} {
+      display: flex;
+    }
+
+    .ai-navbar-center-{{ ai_gen_id }} {
+      position: static;
+      transform: none;
+      flex: 1;
+      display: flex;
+      justify-content: center;
+    }
+
+    .ai-navbar-container-{{ ai_gen_id }} {
+      padding: {{ block.settings.mobile_navbar_padding }}px 10px;
+    }
+
+    .ai-navbar-logo-text-{{ ai_gen_id }} {
+      font-size: {{ block.settings.mobile_logo_font_size }}px;
+    }
+
+    .ai-navbar-logo-image-{{ ai_gen_id }} {
+      max-width: {{ block.settings.mobile_logo_width }}px;
+    }
+  }
+
+  @media screen and (min-width: 990px) {
+    .ai-navbar-mobile-menu-{{ ai_gen_id }},
+    .ai-navbar-mobile-overlay-{{ ai_gen_id }} {
+      display: none;
+    }
+  }
+{% endstyle %}
+
+<nav-bar-{{ ai_gen_id }} class="ai-navbar-{{ ai_gen_id }} {% if block.settings.sticky_header %}sticky{% endif %}" {{ block.shopify_attributes }}>
+  <div class="ai-navbar-container-{{ ai_gen_id }}">
+    <div class="ai-navbar-left-{{ ai_gen_id }}">
+      <button class="ai-navbar-icon-{{ ai_gen_id }} ai-navbar-hamburger-{{ ai_gen_id }}" aria-label="Open menu">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke-width="1.5">
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+      </button>
+
+      {% if block.settings.left_menu != blank %}
+        <ul class="ai-navbar-menu-{{ ai_gen_id }}">
+          {% for link in linklists[block.settings.left_menu].links %}
+            <li class="ai-navbar-menu-item-{{ ai_gen_id }}">
+              <a href="{{ link.url }}" class="ai-navbar-menu-link-{{ ai_gen_id }}">
+                {{ link.title }}
+              </a>
+            </li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    </div>
+
+    <div class="ai-navbar-center-{{ ai_gen_id }}">
+      <a href="{{ routes.root_url }}" class="ai-navbar-logo-{{ ai_gen_id }}">
+        {% if block.settings.logo_image != blank %}
+          <img
+            src="{{ block.settings.logo_image | image_url: width: 400 }}"
+            alt="{{ shop.name }}"
+            class="ai-navbar-logo-image-{{ ai_gen_id }}"
+            width="{{ block.settings.logo_width }}"
+            height="auto"
+            loading="eager"
+          >
+        {% else %}
+          <h1 class="ai-navbar-logo-text-{{ ai_gen_id }}">{{ block.settings.logo_text }}</h1>
+        {% endif %}
+      </a>
+    </div>
+
+    <div class="ai-navbar-right-{{ ai_gen_id }}">
+      {% if block.settings.right_menu != blank %}
+        <ul class="ai-navbar-menu-{{ ai_gen_id }}">
+          {% for link in linklists[block.settings.right_menu].links %}
+            <li class="ai-navbar-menu-item-{{ ai_gen_id }}">
+              <a href="{{ link.url }}" class="ai-navbar-menu-link-{{ ai_gen_id }}">
+                {{ link.title }}
+              </a>
+            </li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+
+      <div class="ai-navbar-icons-{{ ai_gen_id }}">
+        {% if block.settings.show_search %}
+          <button class="ai-navbar-icon-{{ ai_gen_id }}" aria-label="Search">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke-width="1.5">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+          </button>
+        {% endif %}
+
+        {% if block.settings.show_cart %}
+          <a href="{{ routes.cart_url }}" class="ai-navbar-icon-{{ ai_gen_id }}" aria-label="Shopping cart">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke-width="1.5">
+              <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <path d="M16 10a4 4 0 0 1-8 0"></path>
+            </svg>
+          </a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="ai-navbar-mobile-overlay-{{ ai_gen_id }}"></div>
+
+  <div class="ai-navbar-mobile-menu-{{ ai_gen_id }}">
+    <div class="ai-navbar-mobile-header-{{ ai_gen_id }}">
+      <a href="{{ routes.root_url }}" class="ai-navbar-logo-{{ ai_gen_id }}">
+        {% if block.settings.logo_image != blank %}
+          <img
+            src="{{ block.settings.logo_image | image_url: width: 200 }}"
+            alt="{{ shop.name }}"
+            class="ai-navbar-logo-image-{{ ai_gen_id }}"
+            width="{{ block.settings.mobile_logo_width }}"
+            height="auto"
+            loading="eager"
+          >
+        {% else %}
+          <h2 class="ai-navbar-logo-text-{{ ai_gen_id }}" style="font-size: {{ block.settings.mobile_logo_font_size }}px;">
+            {{ block.settings.logo_text }}
+          </h2>
+        {% endif %}
+      </a>
+      <button class="ai-navbar-mobile-close-{{ ai_gen_id }}" aria-label="Close menu">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke-width="2">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+
+    <nav class="ai-navbar-mobile-nav-{{ ai_gen_id }}">
+      <ul class="ai-navbar-mobile-menu-list-{{ ai_gen_id }}">
+        {% if block.settings.mobile_menu != blank %}
+          {% for link in linklists[block.settings.mobile_menu].links %}
+            <li class="ai-navbar-mobile-menu-item-{{ ai_gen_id }}">
+              <a href="{{ link.url }}" class="ai-navbar-mobile-menu-link-{{ ai_gen_id }}">
+                {{ link.title }}
+              </a>
+            </li>
+          {% endfor %}
+        {% else %}
+          {% if block.settings.left_menu != blank %}
+            {% for link in linklists[block.settings.left_menu].links %}
+              <li class="ai-navbar-mobile-menu-item-{{ ai_gen_id }}">
+                <a href="{{ link.url }}" class="ai-navbar-mobile-menu-link-{{ ai_gen_id }}">
+                  {{ link.title }}
+                </a>
+              </li>
+            {% endfor %}
+          {% endif %}
+          {% if block.settings.right_menu != blank %}
+            {% for link in linklists[block.settings.right_menu].links %}
+              <li class="ai-navbar-mobile-menu-item-{{ ai_gen_id }}">
+                <a href="{{ link.url }}" class="ai-navbar-mobile-menu-link-{{ ai_gen_id }}">
+                  {{ link.title }}
+                </a>
+              </li>
+            {% endfor %}
+          {% endif %}
+        {% endif %}
+      </ul>
+    </nav>
+  </div>
+</nav-bar-{{ ai_gen_id }}>
+
+<script>
+  (function() {
+    class NavBar{{ ai_gen_id }} extends HTMLElement {
+      constructor() {
+        super();
+        this.hamburger = this.querySelector('.ai-navbar-hamburger-{{ ai_gen_id }}');
+        this.mobileMenu = this.querySelector('.ai-navbar-mobile-menu-{{ ai_gen_id }}');
+        this.mobileOverlay = this.querySelector('.ai-navbar-mobile-overlay-{{ ai_gen_id }}');
+        this.closeButton = this.querySelector('.ai-navbar-mobile-close-{{ ai_gen_id }}');
+        this.mobileLinks = this.querySelectorAll('.ai-navbar-mobile-menu-link-{{ ai_gen_id }}');
+      }
+
+      connectedCallback() {
+        this.setupEventListeners();
+      }
+
+      setupEventListeners() {
+        if (this.hamburger) {
+          this.hamburger.addEventListener('click', () => this.openMobileMenu());
+        }
+
+        if (this.closeButton) {
+          this.closeButton.addEventListener('click', () => this.closeMobileMenu());
+        }
+
+        if (this.mobileOverlay) {
+          this.mobileOverlay.addEventListener('click', () => this.closeMobileMenu());
+        }
+
+        this.mobileLinks.forEach(link => {
+          link.addEventListener('click', () => this.closeMobileMenu());
+        });
+
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && this.mobileMenu.classList.contains('active')) {
+            this.closeMobileMenu();
+          }
+        });
+      }
+
+      openMobileMenu() {
+        this.mobileMenu.classList.add('active');
+        this.mobileOverlay.classList.add('active');
+        document.body.style.overflow = 'hidden';
+      }
+
+      closeMobileMenu() {
+        this.mobileMenu.classList.remove('active');
+        this.mobileOverlay.classList.remove('active');
+        document.body.style.overflow = '';
+      }
+    }
+
+    customElements.define('nav-bar-{{ ai_gen_id }}', NavBar{{ ai_gen_id }});
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Luxury navigation bar",
+  "tag": null,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Logo"
+    },
+    {
+      "type": "image_picker",
+      "id": "logo_image",
+      "label": "Logo image"
+    },
+    {
+      "type": "text",
+      "id": "logo_text",
+      "label": "Logo text",
+      "default": "cielle"
+    },
+    {
+      "type": "font_picker",
+      "id": "logo_font",
+      "label": "Logo font",
+      "default": "serif"
+    },
+    {
+      "type": "range",
+      "id": "logo_font_size",
+      "min": 16,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "label": "Logo font size",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "logo_width",
+      "min": 50,
+      "max": 300,
+      "step": 10,
+      "unit": "px",
+      "label": "Logo image width",
+      "default": 120
+    },
+    {
+      "type": "color",
+      "id": "logo_color",
+      "label": "Logo color",
+      "default": "#000000"
+    },
+    {
+      "type": "range",
+      "id": "logo_letter_spacing",
+      "min": 0,
+      "max": 10,
+      "step": 1,
+      "unit": "px",
+      "label": "Logo letter spacing",
+      "default": 2
+    },
+    {
+      "type": "select",
+      "id": "logo_text_transform",
+      "label": "Logo text transform",
+      "options": [
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "uppercase",
+          "label": "Uppercase"
+        },
+        {
+          "value": "lowercase",
+          "label": "Lowercase"
+        },
+        {
+          "value": "capitalize",
+          "label": "Capitalize"
+        }
+      ],
+      "default": "lowercase"
+    },
+    {
+      "type": "header",
+      "content": "Navigation menus"
+    },
+    {
+      "type": "link_list",
+      "id": "left_menu",
+      "label": "Left menu"
+    },
+    {
+      "type": "link_list",
+      "id": "right_menu",
+      "label": "Right menu"
+    },
+    {
+      "type": "link_list",
+      "id": "mobile_menu",
+      "label": "Mobile menu"
+    },
+    {
+      "type": "paragraph",
+      "content": "If mobile menu is not set, left and right menus will be combined automatically."
+    },
+    {
+      "type": "font_picker",
+      "id": "menu_font",
+      "label": "Menu font",
+      "default": "sans-serif"
+    },
+    {
+      "type": "range",
+      "id": "menu_font_size",
+      "min": 12,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "label": "Menu font size",
+      "default": 14
+    },
+    {
+      "type": "color",
+      "id": "menu_color",
+      "label": "Menu color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "menu_hover_color",
+      "label": "Menu hover color",
+      "default": "#666666"
+    },
+    {
+      "type": "range",
+      "id": "menu_letter_spacing",
+      "min": 0,
+      "max": 5,
+      "step": 0.5,
+      "unit": "px",
+      "label": "Menu letter spacing",
+      "default": 1
+    },
+    {
+      "type": "select",
+      "id": "menu_text_transform",
+      "label": "Menu text transform",
+      "options": [
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "uppercase",
+          "label": "Uppercase"
+        },
+        {
+          "value": "lowercase",
+          "label": "Lowercase"
+        },
+        {
+          "value": "capitalize",
+          "label": "Capitalize"
+        }
+      ],
+      "default": "uppercase"
+    },
+    {
+      "type": "range",
+      "id": "menu_item_spacing",
+      "min": 10,
+      "max": 60,
+      "step": 5,
+      "unit": "px",
+      "label": "Menu item spacing",
+      "default": 30
+    },
+    {
+      "type": "header",
+      "content": "Icons"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_search",
+      "label": "Show search icon",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_cart",
+      "label": "Show cart icon",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "icon_size",
+      "min": 16,
+      "max": 32,
+      "step": 2,
+      "unit": "px",
+      "label": "Icon size",
+      "default": 20
+    },
+    {
+      "type": "color",
+      "id": "icon_color",
+      "label": "Icon color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "icon_hover_color",
+      "label": "Icon hover color",
+      "default": "#666666"
+    },
+    {
+      "type": "range",
+      "id": "icon_spacing",
+      "min": 8,
+      "max": 32,
+      "step": 4,
+      "unit": "px",
+      "label": "Icon spacing",
+      "default": 16
+    },
+    {
+      "type": "header",
+      "content": "Navbar settings"
+    },
+    {
+      "type": "checkbox",
+      "id": "sticky_header",
+      "label": "Enable sticky header",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "navbar_padding_vertical",
+      "min": 10,
+      "max": 50,
+      "step": 5,
+      "unit": "px",
+      "label": "Vertical padding",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "navbar_padding_horizontal",
+      "min": 10,
+      "max": 100,
+      "step": 5,
+      "unit": "px",
+      "label": "Horizontal padding",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "container_width",
+      "min": 1000,
+      "max": 1600,
+      "step": 100,
+      "unit": "px",
+      "label": "Container width",
+      "default": 1400
+    },
+    {
+      "type": "header",
+      "content": "Mobile settings"
+    },
+    {
+      "type": "color",
+      "id": "mobile_menu_bg_color",
+      "label": "Mobile menu background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "mobile_menu_text_color",
+      "label": "Mobile menu text color",
+      "default": "#000000"
+    },
+    {
+      "type": "range",
+      "id": "mobile_menu_width",
+      "min": 60,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "label": "Mobile menu width",
+      "default": 85
+    },
+    {
+      "type": "range",
+      "id": "mobile_menu_font_size",
+      "min": 14,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "label": "Mobile menu font size",
+      "default": 16
+    },
+    {
+      "type": "select",
+      "id": "mobile_menu_alignment",
+      "label": "Mobile menu alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        }
+      ],
+      "default": "left"
+    },
+    {
+      "type": "range",
+      "id": "mobile_logo_font_size",
+      "min": 16,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "label": "Mobile logo font size",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "mobile_logo_width",
+      "min": 50,
+      "max": 200,
+      "step": 10,
+      "unit": "px",
+      "label": "Mobile logo width",
+      "default": 80
+    },
+    {
+      "type": "range",
+      "id": "mobile_navbar_padding",
+      "min": 10,
+      "max": 30,
+      "step": 5,
+      "unit": "px",
+      "label": "Mobile navbar padding",
+      "default": 15
+    }
+  ],
+  "presets": [
+    {
+      "name": "Luxury navigation bar"
+    }
+  ]
+}
+{% endschema %}

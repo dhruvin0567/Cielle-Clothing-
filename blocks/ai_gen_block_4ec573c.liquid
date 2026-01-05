@@ -1,0 +1,451 @@
+{% doc %}
+  @prompt
+    create right menu because i need middle logo and left side and right  both side menus, header with center logo  also have  color schema dynamic, need cart icon also at right side, section width same as default page width, logo will be site logo dynamic make a responsive in all screens make a properly and offcanvas make with white background and black text offcanvas open and off with smoothness create proper responsive 
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-header-{{ ai_gen_id }} {
+    display: block;
+    width: 100%;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background-color: rgb(var(--color-background));
+    border-bottom: 1px solid rgba(var(--color-foreground), 0.1);
+  }
+
+  .ai-header-container-{{ ai_gen_id }} {
+    max-width: {{ settings.page_width }}px;
+    margin: 0 auto;
+    padding: 0 20px;
+  }
+
+  .ai-header-wrapper-{{ ai_gen_id }} {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 20px;
+    padding: {{ block.settings.header_padding }}px 0;
+  }
+
+  .ai-header-left-{{ ai_gen_id }} {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+  }
+
+  .ai-header-center-{{ ai_gen_id }} {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .ai-header-right-{{ ai_gen_id }} {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 20px;
+  }
+
+  .ai-header-logo-{{ ai_gen_id }} {
+    display: block;
+    max-width: {{ settings.logo_width }}px;
+  }
+
+  .ai-header-logo-{{ ai_gen_id }} img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .ai-header-logo-text-{{ ai_gen_id }} {
+    font-size: 24px;
+    font-weight: 700;
+    color: rgb(var(--color-foreground));
+    text-decoration: none;
+  }
+
+  .ai-header-nav-{{ ai_gen_id }} {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .ai-header-nav-{{ ai_gen_id }} a {
+    color: rgb(var(--color-foreground));
+    text-decoration: none;
+    font-size: 16px;
+    transition: opacity 0.2s ease;
+  }
+
+  .ai-header-nav-{{ ai_gen_id }} a:hover {
+    opacity: 0.7;
+  }
+
+  .ai-header-cart-{{ ai_gen_id }} {
+    position: relative;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+    color: rgb(var(--color-foreground));
+  }
+
+  .ai-header-cart-{{ ai_gen_id }} svg {
+    width: 24px;
+    height: 24px;
+  }
+
+  .ai-header-cart-count-{{ ai_gen_id }} {
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    background-color: rgb(var(--color-button));
+    color: rgb(var(--color-button-text));
+    border-radius: 50%;
+    width: 18px;
+    height: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  .ai-header-mobile-toggle-{{ ai_gen_id }} {
+    display: none;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+    color: rgb(var(--color-foreground));
+  }
+
+  .ai-header-mobile-toggle-{{ ai_gen_id }} svg {
+    width: 24px;
+    height: 24px;
+  }
+
+  .ai-header-offcanvas-{{ ai_gen_id }} {
+    position: fixed;
+    top: 0;
+    left: -100%;
+    width: 300px;
+    height: 100vh;
+    background-color: #ffffff;
+    z-index: 1000;
+    transition: left 0.3s ease;
+    overflow-y: auto;
+    box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+  }
+
+  .ai-header-offcanvas-{{ ai_gen_id }}.active {
+    left: 0;
+  }
+
+  .ai-header-offcanvas-header-{{ ai_gen_id }} {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px;
+    border-bottom: 1px solid #e5e5e5;
+  }
+
+  .ai-header-offcanvas-title-{{ ai_gen_id }} {
+    font-size: 18px;
+    font-weight: 600;
+    color: #000000;
+    margin: 0;
+  }
+
+  .ai-header-offcanvas-close-{{ ai_gen_id }} {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+    color: #000000;
+  }
+
+  .ai-header-offcanvas-close-{{ ai_gen_id }} svg {
+    width: 24px;
+    height: 24px;
+  }
+
+  .ai-header-offcanvas-nav-{{ ai_gen_id }} {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .ai-header-offcanvas-nav-{{ ai_gen_id }} li {
+    border-bottom: 1px solid #e5e5e5;
+  }
+
+  .ai-header-offcanvas-nav-{{ ai_gen_id }} a {
+    display: block;
+    padding: 16px 20px;
+    color: #000000;
+    text-decoration: none;
+    font-size: 16px;
+    transition: background-color 0.2s ease;
+  }
+
+  .ai-header-offcanvas-nav-{{ ai_gen_id }} a:hover {
+    background-color: #f5f5f5;
+  }
+
+  .ai-header-overlay-{{ ai_gen_id }} {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100vh;
+    background-color: rgba(0, 0, 0, 0.5);
+    z-index: 999;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s ease, visibility 0.3s ease;
+  }
+
+  .ai-header-overlay-{{ ai_gen_id }}.active {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  @media screen and (max-width: 989px) {
+    .ai-header-nav-{{ ai_gen_id }} {
+      display: none;
+    }
+
+    .ai-header-mobile-toggle-{{ ai_gen_id }} {
+      display: block;
+    }
+
+    .ai-header-wrapper-{{ ai_gen_id }} {
+      grid-template-columns: auto 1fr auto;
+    }
+
+    .ai-header-left-{{ ai_gen_id }} {
+      order: 1;
+    }
+
+    .ai-header-center-{{ ai_gen_id }} {
+      order: 2;
+      justify-content: center;
+    }
+
+    .ai-header-right-{{ ai_gen_id }} {
+      order: 3;
+    }
+  }
+
+  @media screen and (max-width: 749px) {
+    .ai-header-container-{{ ai_gen_id }} {
+      padding: 0 15px;
+    }
+
+    .ai-header-wrapper-{{ ai_gen_id }} {
+      gap: 15px;
+    }
+
+    .ai-header-right-{{ ai_gen_id }} {
+      gap: 15px;
+    }
+
+    .ai-header-offcanvas-{{ ai_gen_id }} {
+      width: 280px;
+    }
+  }
+{% endstyle %}
+
+<header-component-{{ ai_gen_id }} class="ai-header-{{ ai_gen_id }} color-{{ block.settings.color_scheme }}" {{ block.shopify_attributes }}>
+  <div class="ai-header-container-{{ ai_gen_id }}">
+    <div class="ai-header-wrapper-{{ ai_gen_id }}">
+      <div class="ai-header-left-{{ ai_gen_id }}">
+        <button class="ai-header-mobile-toggle-{{ ai_gen_id }}" aria-label="Open menu">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+        <nav class="ai-header-nav-desktop-left-{{ ai_gen_id }}">
+          <ul class="ai-header-nav-{{ ai_gen_id }}">
+            {% if block.settings.left_menu != blank %}
+              {% for link in block.settings.left_menu.links %}
+                <li>
+                  <a href="{{ link.url }}">{{ link.title }}</a>
+                </li>
+              {% endfor %}
+            {% endif %}
+          </ul>
+        </nav>
+      </div>
+
+      <div class="ai-header-center-{{ ai_gen_id }}">
+        <a href="/" class="ai-header-logo-{{ ai_gen_id }}">
+          {% if settings.logo %}
+            <img src="{{ settings.logo | image_url: width: 300 }}" alt="{{ shop.name }}" width="{{ settings.logo_width }}" height="auto" loading="lazy">
+          {% else %}
+            <span class="ai-header-logo-text-{{ ai_gen_id }}">{{ shop.name }}</span>
+          {% endif %}
+        </a>
+      </div>
+
+      <div class="ai-header-right-{{ ai_gen_id }}">
+        <nav class="ai-header-nav-desktop-right-{{ ai_gen_id }}">
+          <ul class="ai-header-nav-{{ ai_gen_id }}">
+            {% if block.settings.right_menu != blank %}
+              {% for link in block.settings.right_menu.links %}
+                <li>
+                  <a href="{{ link.url }}">{{ link.title }}</a>
+                </li>
+              {% endfor %}
+            {% endif %}
+          </ul>
+        </nav>
+        <a href="/cart" class="ai-header-cart-{{ ai_gen_id }}" aria-label="Cart">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+          </svg>
+          {% if cart.item_count > 0 %}
+            <span class="ai-header-cart-count-{{ ai_gen_id }}">{{ cart.item_count }}</span>
+          {% endif %}
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="ai-header-overlay-{{ ai_gen_id }}"></div>
+  <div class="ai-header-offcanvas-{{ ai_gen_id }}">
+    <div class="ai-header-offcanvas-header-{{ ai_gen_id }}">
+      <h2 class="ai-header-offcanvas-title-{{ ai_gen_id }}">Menu</h2>
+      <button class="ai-header-offcanvas-close-{{ ai_gen_id }}" aria-label="Close menu">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+    <nav>
+      <ul class="ai-header-offcanvas-nav-{{ ai_gen_id }}">
+        {% if block.settings.left_menu != blank %}
+          {% for link in block.settings.left_menu.links %}
+            <li>
+              <a href="{{ link.url }}">{{ link.title }}</a>
+            </li>
+          {% endfor %}
+        {% endif %}
+        {% if block.settings.right_menu != blank %}
+          {% for link in block.settings.right_menu.links %}
+            <li>
+              <a href="{{ link.url }}">{{ link.title }}</a>
+            </li>
+          {% endfor %}
+        {% endif %}
+      </ul>
+    </nav>
+  </div>
+</header-component-{{ ai_gen_id }}>
+
+<script>
+  (function() {
+    class HeaderComponent{{ ai_gen_id }} extends HTMLElement {
+      constructor() {
+        super();
+      }
+
+      connectedCallback() {
+        this.mobileToggle = this.querySelector('.ai-header-mobile-toggle-{{ ai_gen_id }}');
+        this.offcanvas = this.querySelector('.ai-header-offcanvas-{{ ai_gen_id }}');
+        this.overlay = this.querySelector('.ai-header-overlay-{{ ai_gen_id }}');
+        this.closeButton = this.querySelector('.ai-header-offcanvas-close-{{ ai_gen_id }}');
+
+        this.setupEventListeners();
+      }
+
+      setupEventListeners() {
+        if (this.mobileToggle) {
+          this.mobileToggle.addEventListener('click', () => this.openOffcanvas());
+        }
+
+        if (this.closeButton) {
+          this.closeButton.addEventListener('click', () => this.closeOffcanvas());
+        }
+
+        if (this.overlay) {
+          this.overlay.addEventListener('click', () => this.closeOffcanvas());
+        }
+
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && this.offcanvas.classList.contains('active')) {
+            this.closeOffcanvas();
+          }
+        });
+      }
+
+      openOffcanvas() {
+        this.offcanvas.classList.add('active');
+        this.overlay.classList.add('active');
+        document.body.style.overflow = 'hidden';
+      }
+
+      closeOffcanvas() {
+        this.offcanvas.classList.remove('active');
+        this.overlay.classList.remove('active');
+        document.body.style.overflow = '';
+      }
+    }
+
+    customElements.define('header-component-{{ ai_gen_id }}', HeaderComponent{{ ai_gen_id }});
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Header with center logo",
+  "tag": null,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Navigation"
+    },
+    {
+      "type": "link_list",
+      "id": "left_menu",
+      "label": "Left menu"
+    },
+    {
+      "type": "link_list",
+      "id": "right_menu",
+      "label": "Right menu"
+    },
+    {
+      "type": "header",
+      "content": "Style"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "range",
+      "id": "header_padding",
+      "min": 10,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "label": "Vertical padding",
+      "default": 20
+    }
+  ],
+  "presets": [
+    {
+      "name": "Header with center logo"
+    }
+  ]
+}
+{% endschema %}
